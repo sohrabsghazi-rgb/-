@@ -7,6 +7,20 @@
   <title>NeonVFX Studio Pro · 3D Raw Alpha (FullHD / 4K / 16K)</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <style>
+    @font-face {
+      font-family: "Vazirmatn";
+      src: url("assets/fonts/vazirmatn.ttf") format("truetype");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Vazirmatn";
+      src: url("assets/fonts/vazirmatn-bold.ttf") format("truetype");
+      font-weight: 700 900;
+      font-style: normal;
+      font-display: swap;
+    }
     :root {
       --bg-void: #050810;
       --panel-bg: #0b1220;
@@ -400,7 +414,7 @@
         <div class="chip-row" id="placementChips">
           <button class="chip active" data-pm="INSIDE" onclick="setPlacementMode('INSIDE')">داخل قاب (Crop)</button>
           <button class="chip" data-pm="BEHIND" onclick="setPlacementMode('BEHIND')">تمام‌صفحه زیر افکت</button>
-          <button class="chip" data-pm="FIT" onclick="setPlacementMode('FIT')">وسط‌چین متناسب</button>
+          <button class="chip" data-pm="FIT" onclick="setPlacementMode('FIT')">وسط‌چین + پس‌زمینه محو</button>
         </div>
         <div class="slider-group">
           <div class="slider-label"><span>بزرگنمایی عکس (Zoom)</span><span class="slider-val" id="imgZoomVal">1.00x</span></div>
@@ -737,6 +751,10 @@ function drawPlacedImage(ctx, w, h, img) {
   const targetW = state.placementMode === "BEHIND" ? w : fw;
   const targetH = state.placementMode === "BEHIND" ? h : fh;
 
+  if (state.placementMode === "FIT") {
+    drawBlurredFill(ctx, img, targetX, targetY, targetW, targetH, state.imgOpacity);
+  }
+
   const baseScale = state.placementMode === "FIT"
     ? Math.min(targetW / img.width, targetH / img.height)
     : Math.max(targetW / img.width, targetH / img.height);
@@ -746,6 +764,29 @@ function drawPlacedImage(ctx, w, h, img) {
   const dy = targetY + (targetH - dh) / 2;
   ctx.globalAlpha = state.imgOpacity;
   ctx.drawImage(img, dx, dy, dw, dh);
+  ctx.restore();
+}
+
+function drawBlurredFill(ctx, img, tx, ty, tw, th, alpha) {
+  const cover = Math.max(tw / img.width, th / img.height);
+  const dw = img.width * cover, dh = img.height * cover;
+  const dx = tx + (tw - dw) / 2, dy = ty + (th - dh) / 2;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  if (typeof ctx.filter === "string") {
+    ctx.filter = `blur(${Math.max(6, Math.round(tw / 28))}px)`;
+    ctx.drawImage(img, dx, dy, dw, dh);
+  } else {
+    const sample = 16;
+    const off = document.createElement("canvas");
+    off.width = Math.max(1, Math.round(tw / sample));
+    off.height = Math.max(1, Math.round(th / sample));
+    const octx = off.getContext("2d");
+    octx.drawImage(img, (dx - tx) / sample, (dy - ty) / sample, dw / sample, dh / sample);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(off, tx, ty, tw, th);
+  }
   ctx.restore();
 }
 
