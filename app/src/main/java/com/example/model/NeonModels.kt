@@ -839,6 +839,6 @@ enum class StudioThemePreset(
 enum class ImagePlacementMode(val label: String, val persianLabel: String) {
     INSIDE_FRAME_CROP("Inside Frame", "جاگذاری دقیق داخل قاب"),
     FULL_CANVAS_BEHIND("Full Behind VFX", "پس‌زمینه کامل زیر افکت خام"),
-    FIT_CENTERED("Fit Centered", "تنظیم متناسب در مرکز")
+    FIT_CENTERED("Fit + Blurred Fill", "وسط‌چین با پس‌زمینه محو")
 }
 

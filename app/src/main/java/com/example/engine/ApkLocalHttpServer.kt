@@ -105,8 +105,27 @@ class ApkLocalHttpServer {
                                     out.flush()
                                 }
                                 else -> {
-                                    out.write("HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n".toByteArray(Charsets.US_ASCII))
-                                    out.flush()
+                                    val served = if (path.startsWith("/assets/")) {
+                                        runCatching {
+                                            val mime = when (path.substringAfterLast('.', "")) {
+                                                "ttf" -> "font/ttf"
+                                                "woff2" -> "font/woff2"
+                                                "png" -> "image/png"
+                                                "jpg", "jpeg" -> "image/jpeg"
+                                                "webp" -> "image/webp"
+                                                "svg" -> "image/svg+xml"
+                                                else -> "application/octet-stream"
+                                            }
+                                            serveAssetBytes(appContext, "webapp$path", mime, method == "GET", out)
+                                            true
+                                        }.getOrDefault(false)
+                                    } else {
+                                        false
+                                    }
+                                    if (!served) {
+                                        out.write("HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n".toByteArray(Charsets.US_ASCII))
+                                        out.flush()
+                                    }
                                 }
                             }
                         }

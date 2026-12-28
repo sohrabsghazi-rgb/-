@@ -1,5 +1,5 @@
-const CACHE_NAME = 'neonvfx-studio-v1';
-const ASSETS = ['./', './index.html', './manifest.webmanifest'];
+const CACHE_NAME = 'neonvfx-studio-v2';
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './assets/fonts/vazirmatn.ttf', './assets/fonts/vazirmatn-bold.ttf'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

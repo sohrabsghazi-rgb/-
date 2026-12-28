@@ -7,12 +7,19 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.Rect
 import android.graphics.RectF
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import android.text.Layout
+import android.text.StaticLayout
+import android.text.TextDirectionHeuristic
+import android.text.TextPaint
 import androidx.core.content.FileProvider
+import androidx.core.content.res.ResourcesCompat
+import com.example.R
 import com.example.model.ExportResolutionTier
 import com.example.model.FrameAspectRatio
 import com.example.model.ImagePlacementMode
@@ -29,6 +36,7 @@ import java.io.FileOutputStream
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -49,6 +57,7 @@ data class ExportPackageResult(
 )
 
 object ExportAndQcEngine {
+    private const val SHAPED_TEXT_MAX_WIDTH = 8192
 
     suspend fun runSevenPassAudit(
         params: RenderParams,
@@ -247,6 +256,11 @@ object ExportAndQcEngine {
 
         val bmpW = bitmap.width.toFloat().coerceAtLeast(1f)
         val bmpH = bitmap.height.toFloat().coerceAtLeast(1f)
+
+        if (placementMode == ImagePlacementMode.FIT_CENTERED) {
+            drawBlurredFillToCanvas(canvas, bitmap, targetRect, opacity)
+        }
+
         val baseScale = if (placementMode == ImagePlacementMode.FIT_CENTERED) {
             min(targetRect.width() / bmpW, targetRect.height() / bmpH)
         } else {
@@ -264,6 +278,37 @@ object ExportAndQcEngine {
         }
         canvas.drawBitmap(bitmap, null, dst, paint)
         canvas.restoreToCount(saveCount)
+    }
+
+    private fun drawBlurredFillToCanvas(canvas: Canvas, bitmap: Bitmap, target: RectF, opacity: Float) {
+        val bmpW = bitmap.width.toFloat().coerceAtLeast(1f)
+        val bmpH = bitmap.height.toFloat().coerceAtLeast(1f)
+        val coverScale = max(target.width() / bmpW, target.height() / bmpH)
+        val sample = 16
+        val smallW = (bmpW * coverScale / sample).toInt().coerceAtLeast(1)
+        val smallH = (bmpH * coverScale / sample).toInt().coerceAtLeast(1)
+        val small = Bitmap.createScaledBitmap(bitmap, smallW, smallH, true)
+        try {
+            val dstAspect = target.width() / target.height()
+            val srcAspect = small.width.toFloat() / small.height.toFloat()
+            var sx = 0
+            var sy = 0
+            var sw = small.width
+            var sh = small.height
+            if (srcAspect > dstAspect) {
+                sw = (small.height * dstAspect).toInt().coerceAtLeast(1)
+                sx = (small.width - sw) / 2
+            } else if (srcAspect < dstAspect) {
+                sh = (small.width / dstAspect).toInt().coerceAtLeast(1)
+                sy = (small.height - sh) / 2
+            }
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
+                alpha = (opacity.coerceIn(0.1f, 1f) * 255f).roundToInt()
+            }
+            canvas.drawBitmap(small, Rect(sx, sy, sx + sw, sy + sh), target, paint)
+        } finally {
+            if (small !== bitmap) small.recycle()
+        }
     }
 
     suspend fun exportCollectionPackage(
@@ -428,7 +473,7 @@ object ExportAndQcEngine {
 
         onProgress(0.90f, "Generating CONTACT_SHEET.jpg...")
         val contactSheetFile = File(rootDir, "CONTACT_SHEET.jpg")
-        generateContactSheet(contactSheetFile, allCatalogAssets)
+        generateContactSheet(context, contactSheetFile, allCatalogAssets)
         generatedFiles += contactSheetFile to "image/jpeg"
 
         onProgress(0.95f, "Writing TECHNICAL_MANIFEST.json & README_FA.txt...")
@@ -509,7 +554,9 @@ object ExportAndQcEngine {
         }
     }
 
-    private fun generateContactSheet(targetFile: File, assets: List<NeonAssetSpec>) {
+    private fun generateContactSheet(context: Context, targetFile: File, assets: List<NeonAssetSpec>) {
+        val vazirmatnRegular = ResourcesCompat.getFont(context, R.font.vazirmatn)
+        val vazirmatnBold = ResourcesCompat.getFont(context, R.font.vazirmatn_bold)
         val cols = 4
         val rows = max(1, (assets.size + cols - 1) / cols)
         val cellW = 480
@@ -526,14 +573,15 @@ object ExportAndQcEngine {
         val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.WHITE
             textSize = 40f
-            isFakeBoldText = true
+            typeface = vazirmatnBold
         }
         val subPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.rgb(0, 229, 255)
             textSize = 22f
+            typeface = vazirmatnRegular
         }
-        canvas.drawText("NEON_FRAME_COLLECTION · CONTACT SHEET", pad.toFloat(), 58f, titlePaint)
-        canvas.drawText("${assets.size} Raw 3D Neon & VFX Assets · FullHD / 4K / 16K · 15s Seamless Loop", pad.toFloat(), 94f, subPaint)
+        drawShapedText(canvas, "NEON_FRAME_COLLECTION · CONTACT SHEET", pad.toFloat(), 58f, titlePaint)
+        drawShapedText(canvas, "${assets.size} Raw 3D Neon & VFX Assets · FullHD / 4K / 16K · 15s Seamless Loop", pad.toFloat(), 94f, subPaint)
 
         val cellBmp = Bitmap.createBitmap(cellW, cellH - 54, Bitmap.Config.ARGB_8888)
         val cellCanvas = Canvas(cellBmp)
@@ -549,7 +597,12 @@ object ExportAndQcEngine {
         val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.rgb(233, 241, 255)
             textSize = 20f
-            isFakeBoldText = true
+            typeface = vazirmatnBold
+        }
+        val persianLabelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.rgb(142, 164, 200)
+            textSize = 19f
+            typeface = vazirmatnRegular
         }
 
         try {
@@ -569,7 +622,8 @@ object ExportAndQcEngine {
                     RenderParams(asset = spec, timeSec = 2.4f, clearTransparentBackground = true)
                 )
                 canvas.drawBitmap(cellBmp, left.toFloat(), top.toFloat(), null)
-                canvas.drawText("${spec.code} · ${spec.title}", left + 16f, top + cellH - 18f, labelPaint)
+                drawShapedText(canvas, "${spec.code} · ${spec.title}", left + 16f, top + cellH - 36f, labelPaint)
+                drawShapedText(canvas, spec.persianTitle, left + 16f, top + cellH - 10f, persianLabelPaint)
             }
         } finally {
             cellBmp.recycle()
@@ -579,6 +633,26 @@ object ExportAndQcEngine {
             sheet.compress(Bitmap.CompressFormat.JPEG, 92, out)
         }
         sheet.recycle()
+    }
+
+    private fun drawShapedText(canvas: Canvas, text: String, x: Float, baselineY: Float, paint: Paint) {
+        if (text.isEmpty()) return
+        val textPaint = TextPaint(paint)
+        val probe = StaticLayout.Builder.obtain(text, 0, text.length, textPaint, SHAPED_TEXT_MAX_WIDTH)
+            .setTextDirection(TextDirectionHeuristic.FIRST_STRONG_RTL)
+            .setAlignment(Layout.Alignment.ALIGN_NORMAL)
+            .setMaxLines(1)
+            .build()
+        val lineWidth = ceil(probe.getLineWidth(0)).toInt() + 4
+        val layout = StaticLayout.Builder.obtain(text, 0, text.length, textPaint, lineWidth.coerceAtLeast(1))
+            .setTextDirection(TextDirectionHeuristic.FIRST_STRONG_RTL)
+            .setAlignment(Layout.Alignment.ALIGN_NORMAL)
+            .setMaxLines(1)
+            .build()
+        canvas.save()
+        canvas.translate(x, baselineY - layout.getLineBaseline(0))
+        layout.draw(canvas)
+        canvas.restore()
     }
 
     private fun writeTechnicalManifest(
