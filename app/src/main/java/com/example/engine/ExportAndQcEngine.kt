@@ -15,7 +15,7 @@ import android.os.Environment
 import android.provider.MediaStore
 import android.text.Layout
 import android.text.StaticLayout
-import android.text.TextDirectionHeuristic
+import android.text.TextDirectionHeuristics
 import android.text.TextPaint
 import androidx.core.content.FileProvider
 import androidx.core.content.res.ResourcesCompat
@@ -639,13 +639,13 @@ object ExportAndQcEngine {
         if (text.isEmpty()) return
         val textPaint = TextPaint(paint)
         val probe = StaticLayout.Builder.obtain(text, 0, text.length, textPaint, SHAPED_TEXT_MAX_WIDTH)
-            .setTextDirection(TextDirectionHeuristic.FIRST_STRONG_RTL)
+            .setTextDirection(TextDirectionHeuristics.FIRSTSTRONG_RTL)
             .setAlignment(Layout.Alignment.ALIGN_NORMAL)
             .setMaxLines(1)
             .build()
         val lineWidth = ceil(probe.getLineWidth(0)).toInt() + 4
         val layout = StaticLayout.Builder.obtain(text, 0, text.length, textPaint, lineWidth.coerceAtLeast(1))
-            .setTextDirection(TextDirectionHeuristic.FIRST_STRONG_RTL)
+            .setTextDirection(TextDirectionHeuristics.FIRSTSTRONG_RTL)
             .setAlignment(Layout.Alignment.ALIGN_NORMAL)
             .setMaxLines(1)
             .build()
