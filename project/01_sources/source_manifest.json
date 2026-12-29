@@ -1,0 +1,61 @@
+{
+  "project": "hatif-shahr-logo-motion-preproduction",
+  "status": "source_metadata_verified_content_not_fully_verified",
+  "sources": [
+    {
+      "id": "1LA73HJd5ruivxqCfHEhzQikSH_mEbux6",
+      "filename": "تشنه منم حضرت دریا حیدر 320.mp3",
+      "role": "music_1_candidate",
+      "mime_type": "audio/mpeg",
+      "size_bytes": 5606768,
+      "duration": null,
+      "dimensions": null,
+      "codec_profile": null,
+      "fps_or_sample_rate": "نامشخص؛ ffprobe در دسترس نیست",
+      "color_bit_depth": null,
+      "alpha_channels": null,
+      "verified_content": "Metadata از Google Drive خوانده شد؛ محتوا شنیده یا decode نشد",
+      "rights_access_status": "دسترسی metadata مجاز؛ مجوز پخش بیرونی ناشناخته",
+      "notes": "فقط نامزد موسیقی ۱؛ برای cue sheet شنیدن واقعی لازم است"
+    },
+    {
+      "id": "1E7cMWJis3LQ6UbD5RnXuZ3GBLqot85WO",
+      "filename": "نسخهٔ_کامل_ZIP_با_پوشه‌بندی_اصلی_مهارت‌ها،_فایل‌ها (1).zip",
+      "role": "expected_music_2_but_actual_archive",
+      "mime_type": "application/zip",
+      "size_bytes": 3550643,
+      "duration": null,
+      "dimensions": null,
+      "codec_profile": null,
+      "fps_or_sample_rate": null,
+      "color_bit_depth": null,
+      "alpha_channels": null,
+      "verified_content": "Metadata نشان می‌دهد آرشیو ZIP است، نه فایل صوتی",
+      "rights_access_status": "دسترسی metadata مجاز",
+      "notes": "به‌عنوان موسیقی ۲ استفاده نشد"
+    },
+    {
+      "id": "17n7B-JCJBVVULUGU6QsOFKXwVrGVPKyZ",
+      "filename": "پوشه بی‌عنوان",
+      "role": "images_folder_1",
+      "mime_type": "application/vnd.google-apps.folder",
+      "verified_content": "فهرست محتوا خوانده شد؛ فایل لوگو با نام برند هاتف شهر شناسایی نشد",
+      "rights_access_status": "دسترسی فهرست مجاز",
+      "notes": "تصاویر موجود به‌عنوان لوگو تأیید نشدند"
+    },
+    {
+      "id": "173SCfUbCkCmGWF34ucGnua_4M_2D-Uu4",
+      "filename": "هاتف شهر",
+      "role": "supplementary_folder",
+      "mime_type": "application/vnd.google-apps.folder",
+      "verified_content": "شامل recipeهای Markdown، frame_manifest.json و چند ZIP؛ بدون لوگو تأییدشده",
+      "rights_access_status": "دسترسی فهرست مجاز",
+      "notes": "frame_manifest موجود با 45s، 1080p و 25fps با brief 20s، 4K و 24fps سازگار نیست"
+    }
+  ],
+  "missing_required_inputs": [
+    "فایل لوگو یا نشان رسمی برند هاتف شهر",
+    "فایل صوتی واقعی برای موسیقی ۲",
+    "صوت تأییدشده برای ساخت cue sheet و انتخاب lyrics"
+  ]
+}

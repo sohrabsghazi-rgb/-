@@ -1,0 +1,62 @@
+{
+  "project": "hatif-shahr-logo-motion",
+  "status": "pending_actual_audio_review",
+  "duration_seconds": 20.0,
+  "fps": 24,
+  "total_frames": 480,
+  "frame_range": [0, 479],
+  "brand_text": "هاتف شهر",
+  "subtitle_text": "سازمان فرهنگی هنری شهرداری تهران",
+  "logo_status": "missing_official_logo_text_lockup_fallback_only",
+  "lyrics": {
+    "status": "excluded_pending_verification",
+    "text": null
+  },
+  "shots": [
+    {
+      "shot_id": "SH01",
+      "start_frame": 0,
+      "end_frame": 71,
+      "start_seconds": 0.0,
+      "end_seconds": 3.0,
+      "audio_cue": null,
+      "status": "pending_actual_audio_review"
+    },
+    {
+      "shot_id": "SH02",
+      "start_frame": 72,
+      "end_frame": 167,
+      "start_seconds": 3.0,
+      "end_seconds": 7.0,
+      "audio_cue": null,
+      "status": "pending_actual_audio_review"
+    },
+    {
+      "shot_id": "SH03",
+      "start_frame": 168,
+      "end_frame": 287,
+      "start_seconds": 7.0,
+      "end_seconds": 12.0,
+      "audio_cue": null,
+      "status": "pending_actual_audio_review"
+    },
+    {
+      "shot_id": "SH04",
+      "start_frame": 288,
+      "end_frame": 383,
+      "start_seconds": 12.0,
+      "end_seconds": 16.0,
+      "audio_cue": null,
+      "status": "pending_actual_audio_review"
+    },
+    {
+      "shot_id": "SH05",
+      "start_frame": 384,
+      "end_frame": 479,
+      "start_seconds": 16.0,
+      "end_seconds": 20.0,
+      "audio_cue": null,
+      "status": "pending_actual_audio_review"
+    }
+  ]
+}
